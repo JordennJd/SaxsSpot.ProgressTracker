@@ -3,11 +3,12 @@ package services
 import (
 	"errors"
 	"fmt"
-	"github.com/google/uuid"
-	"gorm.io/gorm"
 	"progress-tracker/internal/models"
 	"progress-tracker/internal/queries"
 	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type JobService struct {
@@ -44,6 +45,7 @@ func (s *JobService) StartJob(query queries.StartJobQuery, userId uuid.UUID) err
 	if !s.IsJobExists(query.JobID) {
 		return errors.New(fmt.Sprintf("Job with job id: %s doesn't exists", query.JobID))
 	}
+
 	err := s.db.Model(&models.Job{}).Where("job_id = ?", query.JobID).
 		Updates(map[string]interface{}{
 			"status":     models.StatusRunning,

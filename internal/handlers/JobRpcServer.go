@@ -7,7 +7,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"progress-tracker/api/proto/models"
 	pb "progress-tracker/api/proto/service"
-	interceptors "progress-tracker/cmd/GRPC/interceprtors"
+	"progress-tracker/cmd/GRPC/interceprtors"
 	"progress-tracker/internal/queries"
 	"progress-tracker/internal/services"
 )
