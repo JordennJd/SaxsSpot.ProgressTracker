@@ -20,18 +20,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	JobService_CreateJob_FullMethodName      = "/jobService.JobService/CreateJob"
-	JobService_StartJob_FullMethodName       = "/jobService.JobService/StartJob"
-	JobService_CompleteJob_FullMethodName    = "/jobService.JobService/CompleteJob"
-	JobService_GetJob_FullMethodName         = "/jobService.JobService/GetJob"
-	JobService_GetNextJob_FullMethodName     = "/jobService.JobService/GetNextJob"
-	JobService_GetWorkingJobs_FullMethodName = "/jobService.JobService/GetWorkingJobs"
+	JobService_ChangeJobMessage_FullMethodName = "/jobService.JobService/ChangeJobMessage"
+	JobService_CreateJob_FullMethodName        = "/jobService.JobService/CreateJob"
+	JobService_StartJob_FullMethodName         = "/jobService.JobService/StartJob"
+	JobService_CompleteJob_FullMethodName      = "/jobService.JobService/CompleteJob"
+	JobService_GetJob_FullMethodName           = "/jobService.JobService/GetJob"
+	JobService_GetNextJob_FullMethodName       = "/jobService.JobService/GetNextJob"
+	JobService_GetWorkingJobs_FullMethodName   = "/jobService.JobService/GetWorkingJobs"
 )
 
 // JobServiceClient is the client API for JobService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type JobServiceClient interface {
+	ChangeJobMessage(ctx context.Context, in *models.ChangeJobMessageQuery, opts ...grpc.CallOption) (*models.Result, error)
 	CreateJob(ctx context.Context, in *models.CreateJobQuery, opts ...grpc.CallOption) (*models.Result, error)
 	StartJob(ctx context.Context, in *models.StartJobQuery, opts ...grpc.CallOption) (*models.Result, error)
 	CompleteJob(ctx context.Context, in *models.CompleteJobQuery, opts ...grpc.CallOption) (*models.Result, error)
@@ -46,6 +48,16 @@ type jobServiceClient struct {
 
 func NewJobServiceClient(cc grpc.ClientConnInterface) JobServiceClient {
 	return &jobServiceClient{cc}
+}
+
+func (c *jobServiceClient) ChangeJobMessage(ctx context.Context, in *models.ChangeJobMessageQuery, opts ...grpc.CallOption) (*models.Result, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(models.Result)
+	err := c.cc.Invoke(ctx, JobService_ChangeJobMessage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *jobServiceClient) CreateJob(ctx context.Context, in *models.CreateJobQuery, opts ...grpc.CallOption) (*models.Result, error) {
@@ -112,6 +124,7 @@ func (c *jobServiceClient) GetWorkingJobs(ctx context.Context, in *models.GetWor
 // All implementations must embed UnimplementedJobServiceServer
 // for forward compatibility.
 type JobServiceServer interface {
+	ChangeJobMessage(context.Context, *models.ChangeJobMessageQuery) (*models.Result, error)
 	CreateJob(context.Context, *models.CreateJobQuery) (*models.Result, error)
 	StartJob(context.Context, *models.StartJobQuery) (*models.Result, error)
 	CompleteJob(context.Context, *models.CompleteJobQuery) (*models.Result, error)
@@ -128,6 +141,9 @@ type JobServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedJobServiceServer struct{}
 
+func (UnimplementedJobServiceServer) ChangeJobMessage(context.Context, *models.ChangeJobMessageQuery) (*models.Result, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ChangeJobMessage not implemented")
+}
 func (UnimplementedJobServiceServer) CreateJob(context.Context, *models.CreateJobQuery) (*models.Result, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateJob not implemented")
 }
@@ -165,6 +181,24 @@ func RegisterJobServiceServer(s grpc.ServiceRegistrar, srv JobServiceServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&JobService_ServiceDesc, srv)
+}
+
+func _JobService_ChangeJobMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(models.ChangeJobMessageQuery)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(JobServiceServer).ChangeJobMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: JobService_ChangeJobMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(JobServiceServer).ChangeJobMessage(ctx, req.(*models.ChangeJobMessageQuery))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _JobService_CreateJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -282,6 +316,10 @@ var JobService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "jobService.JobService",
 	HandlerType: (*JobServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ChangeJobMessage",
+			Handler:    _JobService_ChangeJobMessage_Handler,
+		},
 		{
 			MethodName: "CreateJob",
 			Handler:    _JobService_CreateJob_Handler,
