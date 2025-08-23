@@ -17,6 +17,26 @@ type JobRpcServer struct {
 	pb.UnimplementedJobServiceServer
 }
 
+func (j *JobRpcServer) ChangeJobMessage(ctx context.Context, query *models.ChangeJobMessageQuery) (*models.Result, error) {
+	jobID, err := uuid.Parse(query.JobId)
+	if err != nil {
+		return &models.Result{IsSuccessful: false, ErrorMessage: err.Error()}, nil
+	}
+
+	userID, err := interceptors.GetUserIDFromContext(ctx)
+
+	req := queries.ChangeJobMessageQuery{
+		Message: query.Message,
+		JobID:   jobID,
+	}
+
+	if err := j.JobService.ChangeJobMessage(req, userID); err != nil {
+		return &models.Result{IsSuccessful: false, ErrorMessage: err.Error()}, nil
+	}
+
+	return &models.Result{IsSuccessful: true}, nil
+}
+
 func (j *JobRpcServer) GetWorkingJobs(ctx context.Context, in *models.GetWorkingJobRequest) (*models.GetJobsResult, error) {
 	jobs, err := j.JobService.GetWorkingJobs(in.GetJobType())
 	if err != nil {

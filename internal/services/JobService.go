@@ -55,6 +55,19 @@ func (s *JobService) StartJob(query queries.StartJobQuery, userId uuid.UUID) err
 	return err
 }
 
+func (s *JobService) ChangeJobMessage(query queries.ChangeJobMessageQuery, userId uuid.UUID) error {
+	if !s.IsJobExists(query.JobID) {
+		return errors.New(fmt.Sprintf("Job with job id: %s doesn't exists", query.JobID))
+	}
+
+	err := s.db.Model(&models.Job{}).Where("job_id = ?", query.JobID).
+		Updates(map[string]interface{}{
+			"message": query.Message,
+		}).
+		Error
+	return err
+}
+
 func (s *JobService) CompleteJob(query queries.CompleteJobQuery, userId uuid.UUID) error {
 	if !s.IsJobExists(query.JobID) {
 		return errors.New(fmt.Sprintf("Job with job id: %s doesn't exists", query.JobID))

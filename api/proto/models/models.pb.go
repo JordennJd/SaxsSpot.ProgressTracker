@@ -466,6 +466,58 @@ func (x *CompleteJobQuery) GetIsFailed() bool {
 	return false
 }
 
+type ChangeJobMessageQuery struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeJobMessageQuery) Reset() {
+	*x = ChangeJobMessageQuery{}
+	mi := &file_models_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeJobMessageQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeJobMessageQuery) ProtoMessage() {}
+
+func (x *ChangeJobMessageQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_models_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeJobMessageQuery.ProtoReflect.Descriptor instead.
+func (*ChangeJobMessageQuery) Descriptor() ([]byte, []int) {
+	return file_models_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ChangeJobMessageQuery) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *ChangeJobMessageQuery) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 type Job struct {
 	state         protoimpl.MessageState  `protogen:"open.v1"`
 	Id            string                  `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -484,7 +536,7 @@ type Job struct {
 
 func (x *Job) Reset() {
 	*x = Job{}
-	mi := &file_models_proto_msgTypes[7]
+	mi := &file_models_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -496,7 +548,7 @@ func (x *Job) String() string {
 func (*Job) ProtoMessage() {}
 
 func (x *Job) ProtoReflect() protoreflect.Message {
-	mi := &file_models_proto_msgTypes[7]
+	mi := &file_models_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -509,7 +561,7 @@ func (x *Job) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Job.ProtoReflect.Descriptor instead.
 func (*Job) Descriptor() ([]byte, []int) {
-	return file_models_proto_rawDescGZIP(), []int{7}
+	return file_models_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Job) GetId() string {
@@ -592,7 +644,7 @@ type SetProgressQuery struct {
 
 func (x *SetProgressQuery) Reset() {
 	*x = SetProgressQuery{}
-	mi := &file_models_proto_msgTypes[8]
+	mi := &file_models_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -604,7 +656,7 @@ func (x *SetProgressQuery) String() string {
 func (*SetProgressQuery) ProtoMessage() {}
 
 func (x *SetProgressQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_models_proto_msgTypes[8]
+	mi := &file_models_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -617,7 +669,7 @@ func (x *SetProgressQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetProgressQuery.ProtoReflect.Descriptor instead.
 func (*SetProgressQuery) Descriptor() ([]byte, []int) {
-	return file_models_proto_rawDescGZIP(), []int{8}
+	return file_models_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetProgressQuery) GetJobId() string {
@@ -643,7 +695,7 @@ type GetNextJobRequest struct {
 
 func (x *GetNextJobRequest) Reset() {
 	*x = GetNextJobRequest{}
-	mi := &file_models_proto_msgTypes[9]
+	mi := &file_models_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -655,7 +707,7 @@ func (x *GetNextJobRequest) String() string {
 func (*GetNextJobRequest) ProtoMessage() {}
 
 func (x *GetNextJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_models_proto_msgTypes[9]
+	mi := &file_models_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -668,7 +720,7 @@ func (x *GetNextJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNextJobRequest.ProtoReflect.Descriptor instead.
 func (*GetNextJobRequest) Descriptor() ([]byte, []int) {
-	return file_models_proto_rawDescGZIP(), []int{9}
+	return file_models_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetNextJobRequest) GetJobType() string {
@@ -687,7 +739,7 @@ type GetWorkingJobRequest struct {
 
 func (x *GetWorkingJobRequest) Reset() {
 	*x = GetWorkingJobRequest{}
-	mi := &file_models_proto_msgTypes[10]
+	mi := &file_models_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -699,7 +751,7 @@ func (x *GetWorkingJobRequest) String() string {
 func (*GetWorkingJobRequest) ProtoMessage() {}
 
 func (x *GetWorkingJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_models_proto_msgTypes[10]
+	mi := &file_models_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -712,7 +764,7 @@ func (x *GetWorkingJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkingJobRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkingJobRequest) Descriptor() ([]byte, []int) {
-	return file_models_proto_rawDescGZIP(), []int{10}
+	return file_models_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetWorkingJobRequest) GetJobType() string {
@@ -750,7 +802,10 @@ const file_models_proto_rawDesc = "" +
 	"\x10CompleteJobQuery\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x126\n" +
 	"\amessage\x18\x02 \x01(\v2\x1c.google.protobuf.StringValueR\amessage\x12\x1b\n" +
-	"\tis_failed\x18\x03 \x01(\bR\bisFailed\"\x88\x03\n" +
+	"\tis_failed\x18\x03 \x01(\bR\bisFailed\"H\n" +
+	"\x15ChangeJobMessageQuery\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x88\x03\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12\"\n" +
@@ -778,7 +833,7 @@ const file_models_proto_rawDesc = "" +
 	"\x12JOB_STATUS_PENDING\x10\x01\x12\x16\n" +
 	"\x12JOB_STATUS_RUNNING\x10\x02\x12\x18\n" +
 	"\x14JOB_STATUS_COMPLETED\x10\x03\x12\x15\n" +
-	"\x11JOB_STATUS_FAILED\x10\x04B#Z!progress-tracker/api/proto/modelsb\x06proto3"
+	"\x11JOB_STATUS_FAILED\x10\x04B\tZ\a/modelsb\x06proto3"
 
 var (
 	file_models_proto_rawDescOnce sync.Once
@@ -793,7 +848,7 @@ func file_models_proto_rawDescGZIP() []byte {
 }
 
 var file_models_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_models_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_models_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_models_proto_goTypes = []any{
 	(JobStatus)(0),                 // 0: JobStatus
 	(*Result)(nil),                 // 1: Result
@@ -803,24 +858,25 @@ var file_models_proto_goTypes = []any{
 	(*CreateJobQuery)(nil),         // 5: CreateJobQuery
 	(*StartJobQuery)(nil),          // 6: StartJobQuery
 	(*CompleteJobQuery)(nil),       // 7: CompleteJobQuery
-	(*Job)(nil),                    // 8: Job
-	(*SetProgressQuery)(nil),       // 9: SetProgressQuery
-	(*GetNextJobRequest)(nil),      // 10: GetNextJobRequest
-	(*GetWorkingJobRequest)(nil),   // 11: GetWorkingJobRequest
-	(*wrapperspb.StringValue)(nil), // 12: google.protobuf.StringValue
-	(*timestamppb.Timestamp)(nil),  // 13: google.protobuf.Timestamp
+	(*ChangeJobMessageQuery)(nil),  // 8: ChangeJobMessageQuery
+	(*Job)(nil),                    // 9: Job
+	(*SetProgressQuery)(nil),       // 10: SetProgressQuery
+	(*GetNextJobRequest)(nil),      // 11: GetNextJobRequest
+	(*GetWorkingJobRequest)(nil),   // 12: GetWorkingJobRequest
+	(*wrapperspb.StringValue)(nil), // 13: google.protobuf.StringValue
+	(*timestamppb.Timestamp)(nil),  // 14: google.protobuf.Timestamp
 }
 var file_models_proto_depIdxs = []int32{
-	8,  // 0: GetJobResult.job:type_name -> Job
-	8,  // 1: GetJobsResult.jobs:type_name -> Job
-	12, // 2: CreateJobQuery.message:type_name -> google.protobuf.StringValue
-	12, // 3: CreateJobQuery.context:type_name -> google.protobuf.StringValue
-	12, // 4: CompleteJobQuery.message:type_name -> google.protobuf.StringValue
+	9,  // 0: GetJobResult.job:type_name -> Job
+	9,  // 1: GetJobsResult.jobs:type_name -> Job
+	13, // 2: CreateJobQuery.message:type_name -> google.protobuf.StringValue
+	13, // 3: CreateJobQuery.context:type_name -> google.protobuf.StringValue
+	13, // 4: CompleteJobQuery.message:type_name -> google.protobuf.StringValue
 	0,  // 5: Job.status:type_name -> JobStatus
-	12, // 6: Job.message:type_name -> google.protobuf.StringValue
-	12, // 7: Job.context:type_name -> google.protobuf.StringValue
-	13, // 8: Job.created_at:type_name -> google.protobuf.Timestamp
-	13, // 9: Job.finished_at:type_name -> google.protobuf.Timestamp
+	13, // 6: Job.message:type_name -> google.protobuf.StringValue
+	13, // 7: Job.context:type_name -> google.protobuf.StringValue
+	14, // 8: Job.created_at:type_name -> google.protobuf.Timestamp
+	14, // 9: Job.finished_at:type_name -> google.protobuf.Timestamp
 	10, // [10:10] is the sub-list for method output_type
 	10, // [10:10] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
@@ -839,7 +895,7 @@ func file_models_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_models_proto_rawDesc), len(file_models_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
