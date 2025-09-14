@@ -1,18 +1,28 @@
 package config
 
 import (
+	"github.com/joho/godotenv"
 	"github.com/spf13/viper"
+	"log"
+	"os"
 )
 
 func Configurate() {
-	viper.SetConfigName("config") // имя файла без расширения
-	viper.SetConfigType("yaml")   // или json, toml
-	viper.AddConfigPath(".")      // путь к файлу конфигурации
+	_ = godotenv.Load()
 
-	// Автоматическое чтение переменных окружения
+	env := os.Getenv("APP_ENV")
+	log.Println("APP_ENV:", env)
+	if env == "Dev" {
+		viper.SetConfigName("config")
+	}
+	if env == "Docker" {
+		viper.SetConfigName("config_docker")
+	}
+	viper.SetConfigType("yaml")
+	viper.AddConfigPath(".")
+
 	viper.AutomaticEnv()
 
-	// Чтение конфиг-файла
 	if err := viper.ReadInConfig(); err != nil {
 		panic(err)
 	}

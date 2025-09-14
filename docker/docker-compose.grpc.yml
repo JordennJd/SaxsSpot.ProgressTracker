@@ -1,0 +1,51 @@
+# docker-compose.grpc.yml
+services:
+  godb:
+    image: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: saxs
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d saxs" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    image: jordenndev/gojobmigrator:latest
+    build:
+      context: ../
+      dockerfile: cmd/migrate/Dockerfile
+    depends_on:
+      godb:
+        condition: service_healthy
+    environment:
+      DB_URL: "postgres://postgres:postgres@godb:5432/saxs?sslmode=disable"
+      MIGRATIONS_PATH: "migrations"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  grpc-service:
+    image: jordenndev/progress-tracker-grpc
+    build:
+      context: ../
+      dockerfile: Dockerfile-GRPC
+    environment:
+      APP_ENV: Docker
+    ports:
+      - "50051:50051"
+    depends_on:
+      - redis
+      - godb
+      - migrate
