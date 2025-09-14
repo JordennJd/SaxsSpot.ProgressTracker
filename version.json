@@ -1,6 +1,6 @@
 {
     "trackerVersion": "1.0.0",
-    "trackerBuildNumber": "1",
-    "lastBuild": "2025-09-14 17:28:55",
-    "dockerImage": "jordenndev/saxsspot-tracker-rest-service"
+    "trackerBuildNumber": "2",
+    "lastBuild": "2025-09-14 17:34:49",
+    "dockerImage": "jordenndev/saxsspot-tracker-grpc-service"
 }
