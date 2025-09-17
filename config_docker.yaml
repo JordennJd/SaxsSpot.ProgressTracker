@@ -1,5 +1,5 @@
 database:
-  url: postgres://postgres:postgres@godb:5432/saxs?sslmode=disable&search_path=progress_tracker
+  url: postgres://postgres:postgres@tracker-db:5432/saxs?sslmode=disable&search_path=progress_tracker
 
 redis:
   host: redis

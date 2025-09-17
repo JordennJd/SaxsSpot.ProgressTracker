@@ -17,7 +17,7 @@ services:
   migrate:
     build:
       context: ../
-      dockerfile: cmd/migrate/Dockerfile
+      dockerfile: ../Dockerfile
     depends_on:
       godb:
         condition: service_healthy
