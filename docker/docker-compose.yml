@@ -1,6 +1,6 @@
 # docker-compose.grpc.yml
 services:
-  godb:
+  tracker-db:
     image: postgres
     environment:
       POSTGRES_USER: postgres
@@ -13,16 +13,16 @@ services:
       timeout: 5s
       retries: 5
 
-  migrate:
-    image: jordenndev/gojobmigrator:latest
+  tracker-migrate:
+    image: jordenndev/saxsspot-tracker-migrator:latest
     build:
       context: ../
-      dockerfile: ../Dockerfile
+      dockerfile: Dockerfile
     depends_on:
-      godb:
+      tracker-db:
         condition: service_healthy
     environment:
-      DB_URL: "postgres://postgres:postgres@godb:5432/saxs?sslmode=disable"
+      DB_URL: "postgres://postgres:postgres@tracker-db:5432/saxs?sslmode=disable"
       MIGRATIONS_PATH: "migrations"
 
   redis:
@@ -47,8 +47,8 @@ services:
       - "50051:50051"
     depends_on:
       - redis
-      - godb
-      - migrate
+      - tracker-db
+      - tracker-migrate
 
   rest-service:
     image: jordenndev/progress-tracker-rest
@@ -57,9 +57,10 @@ services:
       dockerfile: Dockerfile-REST
     environment:
       APP_ENV: Docker
+      СORS__1: http://localhost:5173/
     ports:
       - "8080:8080"
     depends_on:
       - redis
-      - godb
-      - migrate
+      - tracker-db
+      - tracker-migrate

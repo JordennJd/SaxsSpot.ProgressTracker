@@ -1,5 +1,5 @@
 database:
-  url: postgres://postgres:postgres@localhost:5432/saxs?sslmode=disable&search_path=progress_tracker
+  url: postgres://postgres:postgres@localhost:54322/saxs?sslmode=disable&search_path=progress_tracker
 
 redis:
   host: localhost
@@ -9,4 +9,4 @@ redis:
 
 debug: true
 
-CORS: ["http://localhost:5173/"]
+CORS: ["http://localhost:5173"]
