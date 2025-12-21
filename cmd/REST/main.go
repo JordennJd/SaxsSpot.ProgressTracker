@@ -42,10 +42,14 @@ func main() {
 	r.HandleFunc("/progress/{job_id}", jobHandler.GetProgress).Methods("GET")
 	r.HandleFunc("/progress", jobHandler.SetJobProgress).Methods("POST")
 
+	corsOrigins := viper.GetStringSlice("CORS")
+	log.Printf("CORS origins configured: %v", corsOrigins)
+
 	handler := gohandlers.CORS(
-		gohandlers.AllowedOrigins(viper.GetStringSlice("CORS")),
+		gohandlers.AllowedOrigins(corsOrigins),
 		gohandlers.AllowedMethods([]string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}),
 		gohandlers.AllowedHeaders([]string{"Content-Type", "Authorization", "X-Requested-With", "Cache-Control", "Accept", "Origin", "X-Requested-With"}),
+		gohandlers.AllowCredentials(),
 	)(r)
 
 	r.Use(middlewares.LoggingMiddleware)
