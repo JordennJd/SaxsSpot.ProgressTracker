@@ -146,9 +146,14 @@ func (s *JobService) GetAllActual() ([]models.Job, error) {
 
 	query := s.db.Raw(`
         SELECT * FROM job
-        WHERE created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day' OR status = 'running'
-         OR status = 'pending' OR (status = 'failed' AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day')
+        WHERE created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day'
+           OR status = ?
+           OR status = ?
+           OR (status = ? AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day')
         ORDER BY created_at ASC`,
+		models.StatusRunning,
+		models.StatusPending,
+		models.StatusFailed,
 	)
 
 	result := query.Scan(&jobs)
