@@ -140,6 +140,17 @@ func (h *JobHandler) GetAllJob(w http.ResponseWriter, r *http.Request) {
 	respondWithSuccessful(w, &jobs)
 }
 
+func (h *JobHandler) GetActualJobs(w http.ResponseWriter, r *http.Request) {
+	jobs, err := h.service.GetAllActual()
+
+	if err != nil {
+		respondWithError(w, "internal error", http.StatusBadRequest)
+		return
+	}
+
+	respondWithSuccessful(w, &jobs)
+}
+
 func (h *JobHandler) SetJobProgress(w http.ResponseWriter, r *http.Request) {
 	var input queries.SetProgressQuery
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {

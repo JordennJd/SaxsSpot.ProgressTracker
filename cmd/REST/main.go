@@ -39,6 +39,8 @@ func main() {
 	r.HandleFunc("/jobs/start", jobHandler.StartJob).Methods("POST")
 	r.HandleFunc("/jobs/{id}", jobHandler.GetJobByID).Methods("GET")
 	r.HandleFunc("/jobs", jobHandler.GetAllJob).Methods("GET")
+	r.HandleFunc("/actual", jobHandler.GetActualJobs).Methods("GET")
+
 	r.HandleFunc("/progress/{job_id}", jobHandler.GetProgress).Methods("GET")
 	r.HandleFunc("/progress", jobHandler.SetJobProgress).Methods("POST")
 

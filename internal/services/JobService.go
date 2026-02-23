@@ -141,6 +141,24 @@ func (s *JobService) GetAll(dateFrom, dateTo time.Time) ([]models.Job, error) {
 	return jobs, nil
 }
 
+func (s *JobService) GetAllActual() ([]models.Job, error) {
+	var jobs []models.Job
+
+	query := s.db.Raw(`
+        SELECT * FROM job
+        WHERE created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day' OR status = 'running'
+         OR status = 'pending' OR (status = 'failed' AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day')
+        ORDER BY created_at ASC`,
+	)
+
+	result := query.Scan(&jobs)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return jobs, nil
+}
+
 func (s *JobService) IsJobExists(jobId uuid.UUID) bool {
 	job, err := s.GetJobByJobID(jobId)
 
