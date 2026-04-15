@@ -121,18 +121,29 @@ func (s *JobService) GetJobByJobID(jobId uuid.UUID) (*models.Job, error) {
 func (s *JobService) GetAll(dateFrom, dateTo time.Time) ([]models.Job, error) {
 	var jobs []models.Job
 
-	if dateTo.After(dateFrom) {
+	if dateFrom.After(dateTo) {
 		return nil, fmt.Errorf("dateFrom cannot be after dateTo")
 	}
 
-	query := s.db.Raw(`
+	var query *gorm.DB
+	if s.hasIsIrrelevantColumn() {
+		query = s.db.Raw(`
         SELECT * FROM job 
         WHERE created_at BETWEEN ? AND ?
         AND COALESCE(is_irrelevant, false) = false
         ORDER BY created_at ASC`,
-		dateFrom.AddDate(0, 0, -1).Format("2006-01-02 15:04:05"),
-		dateTo.AddDate(0, 0, 1).Format("2006-01-02 15:04:05"),
-	)
+			dateFrom.AddDate(0, 0, -1).Format("2006-01-02 15:04:05"),
+			dateTo.AddDate(0, 0, 1).Format("2006-01-02 15:04:05"),
+		)
+	} else {
+		query = s.db.Raw(`
+        SELECT * FROM job 
+        WHERE created_at BETWEEN ? AND ?
+        ORDER BY created_at ASC`,
+			dateFrom.AddDate(0, 0, -1).Format("2006-01-02 15:04:05"),
+			dateTo.AddDate(0, 0, 1).Format("2006-01-02 15:04:05"),
+		)
+	}
 
 	result := query.Scan(&jobs)
 	if result.Error != nil {
@@ -145,15 +156,21 @@ func (s *JobService) GetAll(dateFrom, dateTo time.Time) ([]models.Job, error) {
 func (s *JobService) GetAllActual() ([]models.Job, error) {
 	var jobs []models.Job
 
-	query := s.db.Raw(`
+	baseQuery := `
         SELECT * FROM job
         WHERE (created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day'
            OR status = ?
            OR status = ?
            OR status = ?
            OR (status = ? AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day'))
-        AND COALESCE(is_irrelevant, false) = false
-        ORDER BY created_at ASC`,
+`
+	if s.hasIsIrrelevantColumn() {
+		baseQuery += "        AND COALESCE(is_irrelevant, false) = false\n"
+	}
+	baseQuery += "        ORDER BY created_at ASC"
+
+	query := s.db.Raw(
+		baseQuery,
 		models.StatusCreated,
 		models.StatusRunning,
 		models.StatusPending,
@@ -191,10 +208,12 @@ func (s *JobService) IsJobExists(jobId uuid.UUID) bool {
 
 func (s *JobService) GetNextJob(jobType string) (*models.Job, error) {
 	var job models.Job
-	err := s.db.Where("job_type = ? AND status = ? AND COALESCE(is_irrelevant, false) = ?", jobType, models.StatusCreated, false).
-		Order("created_at ASC").
-		First(&job).
-		Error
+	dbQuery := s.db.Where("job_type = ? AND status = ?", jobType, models.StatusCreated)
+	if s.hasIsIrrelevantColumn() {
+		dbQuery = dbQuery.Where("COALESCE(is_irrelevant, false) = ?", false)
+	}
+
+	err := dbQuery.Order("created_at ASC").First(&job).Error
 
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -207,9 +226,12 @@ func (s *JobService) GetNextJob(jobType string) (*models.Job, error) {
 
 func (s *JobService) GetWorkingJobs(jobType string) ([]models.Job, error) {
 	var jobs []models.Job
-	err := s.db.Where("job_type = ? AND status = ? AND COALESCE(is_irrelevant, false) = ?", jobType, models.StatusRunning, false).
-		Find(&jobs).
-		Error
+	dbQuery := s.db.Where("job_type = ? AND status = ?", jobType, models.StatusRunning)
+	if s.hasIsIrrelevantColumn() {
+		dbQuery = dbQuery.Where("COALESCE(is_irrelevant, false) = ?", false)
+	}
+
+	err := dbQuery.Find(&jobs).Error
 
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -218,4 +240,21 @@ func (s *JobService) GetWorkingJobs(jobType string) ([]models.Job, error) {
 		return nil, err
 	}
 	return jobs, nil
+}
+
+func (s *JobService) hasIsIrrelevantColumn() bool {
+	var exists bool
+	err := s.db.Raw(`
+        SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_name = 'job' AND column_name = 'is_irrelevant'
+        )
+    `).Scan(&exists).Error
+
+	if err != nil {
+		return false
+	}
+
+	return exists
 }
