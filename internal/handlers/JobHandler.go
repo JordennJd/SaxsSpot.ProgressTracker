@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -12,6 +13,8 @@ import (
 	"progress-tracker/internal/responses"
 	"progress-tracker/internal/services"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 type ErrorResponse struct {
@@ -93,6 +96,28 @@ func (h *JobHandler) GetJobByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithSuccessful(w, &job)
+}
+
+func (h *JobHandler) MarkJobIrrelevant(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	idStr := vars["id"]
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		respondWithError(w, "invalid UUID", http.StatusBadRequest)
+		return
+	}
+
+	err = h.service.MarkIrrelevant(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			respondWithError(w, "job not found", http.StatusNotFound)
+			return
+		}
+		respondWithError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	respondWithSuccessful(w, &id)
 }
 
 func (h *JobHandler) GetJobByJobID(w http.ResponseWriter, r *http.Request) {

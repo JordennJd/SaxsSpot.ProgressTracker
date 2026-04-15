@@ -26,8 +26,9 @@ type Job struct {
 	Context    *string    `json:"context"`
 	CreatedAt  time.Time  `json:"created_at"`
 	StartedAt  *time.Time `json:"started_at"`
-	FinishedAt *time.Time `json:"finished_at"`
-	UserID     uuid.UUID  `json:"user_id"`
+	FinishedAt   *time.Time `json:"finished_at"`
+	UserID       uuid.UUID  `json:"user_id"`
+	IsIrrelevant bool       `json:"is_irrelevant"`
 }
 
 func (Job) TableName() string {

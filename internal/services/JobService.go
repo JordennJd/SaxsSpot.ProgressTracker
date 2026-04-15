@@ -128,6 +128,7 @@ func (s *JobService) GetAll(dateFrom, dateTo time.Time) ([]models.Job, error) {
 	query := s.db.Raw(`
         SELECT * FROM job 
         WHERE created_at BETWEEN ? AND ?
+        AND COALESCE(is_irrelevant, false) = false
         ORDER BY created_at ASC`,
 		dateFrom.AddDate(0, 0, -1).Format("2006-01-02 15:04:05"),
 		dateTo.AddDate(0, 0, 1).Format("2006-01-02 15:04:05"),
@@ -146,11 +147,12 @@ func (s *JobService) GetAllActual() ([]models.Job, error) {
 
 	query := s.db.Raw(`
         SELECT * FROM job
-        WHERE created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day'
+        WHERE (created_at BETWEEN now() - interval '1 day' AND now() + interval '1 day'
            OR status = ?
            OR status = ?
            OR status = ?
-           OR (status = ? AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day')
+           OR (status = ? AND created_at BETWEEN now() - interval '3 day' AND now() + interval '1 day'))
+        AND COALESCE(is_irrelevant, false) = false
         ORDER BY created_at ASC`,
 		models.StatusCreated,
 		models.StatusRunning,
@@ -166,6 +168,17 @@ func (s *JobService) GetAllActual() ([]models.Job, error) {
 	return jobs, nil
 }
 
+func (s *JobService) MarkIrrelevant(id uuid.UUID) error {
+	res := s.db.Model(&models.Job{}).Where("id = ?", id).Update("is_irrelevant", true)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
 func (s *JobService) IsJobExists(jobId uuid.UUID) bool {
 	job, err := s.GetJobByJobID(jobId)
 
@@ -178,7 +191,7 @@ func (s *JobService) IsJobExists(jobId uuid.UUID) bool {
 
 func (s *JobService) GetNextJob(jobType string) (*models.Job, error) {
 	var job models.Job
-	err := s.db.Where("job_type = ? AND status = ?", jobType, models.StatusCreated).
+	err := s.db.Where("job_type = ? AND status = ? AND COALESCE(is_irrelevant, false) = ?", jobType, models.StatusCreated, false).
 		Order("created_at ASC").
 		First(&job).
 		Error
@@ -194,7 +207,7 @@ func (s *JobService) GetNextJob(jobType string) (*models.Job, error) {
 
 func (s *JobService) GetWorkingJobs(jobType string) ([]models.Job, error) {
 	var jobs []models.Job
-	err := s.db.Where("job_type = ? AND status = ?", jobType, models.StatusRunning).
+	err := s.db.Where("job_type = ? AND status = ? AND COALESCE(is_irrelevant, false) = ?", jobType, models.StatusRunning, false).
 		Find(&jobs).
 		Error
 

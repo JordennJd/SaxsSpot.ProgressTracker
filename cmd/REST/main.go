@@ -37,6 +37,7 @@ func main() {
 
 	r.HandleFunc("/jobs/create", jobHandler.CreateJob).Methods("POST")
 	r.HandleFunc("/jobs/start", jobHandler.StartJob).Methods("POST")
+	r.HandleFunc("/jobs/{id}/mark-irrelevant", jobHandler.MarkJobIrrelevant).Methods("POST")
 	r.HandleFunc("/jobs/{id}", jobHandler.GetJobByID).Methods("GET")
 	r.HandleFunc("/jobs", jobHandler.GetAllJob).Methods("GET")
 	r.HandleFunc("/actual", jobHandler.GetActualJobs).Methods("GET")
